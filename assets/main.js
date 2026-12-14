@@ -57,6 +57,10 @@ function layout() {
       ${logo}
       <ul class="nav-links" id="navLinks">
         ${links.map(([h, t, k]) => `<li><a href="${h}" class="${k === page || (page === "tour" && k === "tours") ? "active" : ""}">${t}</a></li>`).join("")}
+        <li class="m-only m-actions">
+          <a href="book.html" class="m-book">Book a Tour</a>
+          <a href="tel:${SITE.phoneLink}" class="m-call">Call ${SITE.phone}</a>
+        </li>
       </ul>
       <div class="nav-cta">
         <a class="btn btn-orange" href="book.html">Book Now</a>
@@ -101,10 +105,18 @@ function layout() {
     <div class="toast" id="toast" role="status"></div>`;
 
   const btn = document.getElementById("menuBtn");
-  btn.addEventListener("click", () => {
-    const open = document.getElementById("navLinks").classList.toggle("open");
+  const menu = document.getElementById("navLinks");
+  const setMenu = (open) => {
+    menu.classList.toggle("open", open);
+    btn.classList.toggle("is-open", open);
     btn.setAttribute("aria-expanded", open);
-  });
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.classList.toggle("menu-open", open);
+  };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menu.classList.contains("open")); });
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("click", (e) => { if (menu.classList.contains("open") && !e.target.closest(".nav")) setMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
   const top = document.getElementById("toTop");
   top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   window.addEventListener("scroll", () => top.classList.toggle("show", window.scrollY > 700), { passive: true });
