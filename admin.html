@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings Admin | Kuya Eldin Travel & Tour</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#02491F">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="admin">
+
+<!-- Sign in -->
+<section class="ad-login" id="loginView" hidden>
+  <div class="ad-login-card">
+    <img src="assets/img/logo.png" alt="Kuya Eldin Travel & Tour" class="ad-login-logo">
+    <h1 id="authTitle">Bookings admin</h1>
+    <p class="ad-sub" id="authSub">Sign in to manage tour bookings.</p>
+    <form class="form" id="authForm" novalidate>
+      <div class="field"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="current-password" minlength="8" required></div>
+      <p class="form-err" id="authErr" role="alert"></p>
+      <p class="ad-ok" id="authOk" role="status"></p>
+      <button class="btn btn-green btn-block" type="submit" id="authBtn">Sign in</button>
+    </form>
+    <div class="ad-switch">
+      <button type="button" id="toSignup">First time? Create your admin account</button>
+      <button type="button" id="toReset">Forgot password?</button>
+    </div>
+  </div>
+</section>
+
+<!-- Not an admin -->
+<section class="ad-login" id="deniedView" hidden>
+  <div class="ad-login-card">
+    <img src="assets/img/logo.png" alt="Kuya Eldin Travel & Tour" class="ad-login-logo">
+    <h1>No admin access yet</h1>
+    <p class="ad-sub">You're signed in as <strong id="deniedEmail"></strong>, but this email isn't on the admin list. Ask your web team to add it.</p>
+    <button class="btn btn-outline btn-block" type="button" data-signout>Sign out</button>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<div id="appView" hidden>
+  <aside class="ad-side" id="side">
+    <a href="index.html" class="ad-side-brand" aria-label="View website"><img src="assets/img/logo.png" alt="Kuya Eldin Travel &amp; Tour"></a>
+    <nav class="ad-side-nav" aria-label="Admin sections">
+      <button type="button" data-tab="bookings" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Bookings</span><b id="navPending" hidden></b></button>
+      <button type="button" data-tab="inquiries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Inquiries</span><b id="navInq" hidden></b></button>
+      <button type="button" data-tab="packages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Packages</span></button>
+      <button type="button" data-tab="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>Gallery</span></button>
+      <button type="button" data-tab="videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m22 8-5 4 5 4Z"/></svg><span>Videos</span></button>
+    </nav>
+    <div class="ad-side-foot">
+      <a href="index.html" target="_blank" rel="noopener" class="ad-side-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg><span>View website</span></a>
+      <div class="ad-side-user"><small>Signed in as</small><span id="userEmail"></span></div>
+      <button type="button" class="ad-side-link" data-signout><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Sign out</span></button>
+    </div>
+  </aside>
+  <div class="ad-side-scrim" id="sideScrim" hidden></div>
+
+  <header class="ad-mtop">
+    <button type="button" class="ad-burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <img src="assets/img/logo.png" alt="Kuya Eldin">
+    <span class="ad-mtop-title" id="mTitle">Bookings</span>
+  </header>
+
+  <div class="ad-content">
+  <main class="ad-main" data-sec="bookings">
+    <div class="ad-head">
+      <div>
+        <h1>Bookings</h1>
+        <p class="ad-sub" id="lastSync">Loading…</p>
+      </div>
+      <div class="ad-actions">
+        <button type="button" class="btn btn-outline ad-sm" id="refreshBtn">Refresh</button>
+        <button type="button" class="btn btn-green ad-sm" id="csvBtn">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="ad-stats" id="stats"></div>
+
+    <div class="ad-toolbar">
+      <div class="ad-tabs" id="tabs" role="tablist"></div>
+      <div class="ad-filters">
+        <select id="whenSel" aria-label="Trip dates">
+          <option value="upcoming">Upcoming trips</option>
+          <option value="past">Past trips</option>
+          <option value="all">All dates</option>
+        </select>
+        <select id="tourSel" aria-label="Tour package"><option value="">All packages</option></select>
+        <input id="searchIn" type="search" placeholder="Search name, mobile or ref" aria-label="Search bookings">
+      </div>
+    </div>
+
+    <div class="ad-table-wrap">
+      <table class="ad-table">
+        <thead><tr><th>Ref</th><th>Guest</th><th>Tour</th><th>Travel date</th><th class="num">Pax</th><th>Type</th><th class="num">Est. total</th><th>Status</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="ad-empty" id="empty" hidden></div>
+    </div>
+  </main>
+
+  <!-- Inquiries -->
+  <main class="ad-main" data-sec="inquiries" hidden>
+    <div class="ad-head">
+      <div><h1>Inquiries</h1><p class="ad-sub" id="inqSync">Messages from the Contact page.</p></div>
+      <div class="ad-actions"><button type="button" class="btn btn-outline ad-sm" id="inqRefresh">Refresh</button></div>
+    </div>
+    <div class="ad-toolbar">
+      <div class="ad-tabs" id="inqTabs"></div>
+      <div class="ad-filters"><input id="inqSearch" type="search" placeholder="Search name, mobile, email or ref" aria-label="Search inquiries"></div>
+    </div>
+    <div class="ad-table-wrap">
+      <table class="ad-table iq-table">
+        <thead><tr><th>Ref</th><th>From</th><th>About</th><th>Message</th><th>Received</th><th>Status</th></tr></thead>
+        <tbody id="inqRows"></tbody>
+      </table>
+      <div class="ad-empty" id="inqEmpty" hidden></div>
+    </div>
+  </main>
+
+  <!-- Packages -->
+  <main class="ad-main" data-sec="packages" hidden>
+    <div class="ad-head">
+      <div><h1>Packages</h1><p class="ad-sub">Prices and details here show on the website and booking page right away.</p></div>
+      <div class="ad-actions"><button type="button" class="btn btn-orange ad-sm" id="addPkg">+ Add package</button></div>
+    </div>
+    <div class="ad-table-wrap">
+      <table class="ad-table pk-table">
+        <thead><tr><th>Package</th><th>Duration</th><th class="num">Price / pax</th><th>On website</th><th class="num">Order</th></tr></thead>
+        <tbody id="pkRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Gallery -->
+  <main class="ad-main" data-sec="gallery" hidden>
+    <div class="ad-head">
+      <div><h1>Gallery</h1><p class="ad-sub" id="galCount">Photos show on the Gallery page in this order.</p></div>
+      <div class="ad-actions">
+        <label class="btn btn-orange ad-sm ad-upload">+ Upload photos<input type="file" id="galFile" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+      </div>
+    </div>
+    <p class="ad-progress" id="galProg" hidden></p>
+    <div class="gal-grid" id="galGrid"></div>
+  </main>
+
+  <!-- Videos -->
+  <main class="ad-main" data-sec="videos" hidden>
+    <div class="ad-head">
+      <div><h1>Videos</h1><p class="ad-sub">MP4 videos up to 50 MB. They play right on the Videos page.</p></div>
+      <div class="ad-actions">
+        <label class="btn btn-orange ad-sm ad-upload">+ Upload video<input type="file" id="vidFile" accept="video/mp4,video/quicktime,video/webm" hidden></label>
+      </div>
+    </div>
+    <p class="ad-progress" id="vidProg" hidden></p>
+    <div class="vid-list" id="vidList"></div>
+  </main>
+
+  </div>
+
+  <!-- Detail drawer -->
+  <div class="ad-scrim" id="scrim" hidden></div>
+  <aside class="ad-drawer" id="drawer" aria-hidden="true" aria-labelledby="dTitle" role="dialog">
+    <div class="ad-drawer-in" id="drawerBody"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script src="assets/admin-content.js"></script>
+</body>
+</html>
