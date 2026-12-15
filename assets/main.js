@@ -718,7 +718,7 @@ const pages = {
   about() {},
 
   contact() {
-    document.getElementById("formSlot").innerHTML = inquiryForm(new URLSearchParams(location.search).get("tour"));
+    document.getElementById("formSlot").innerHTML = bookingForm(new URLSearchParams(location.search).get("tour") || "");
     document.getElementById("msgLink").href = messenger();
   },
 };
