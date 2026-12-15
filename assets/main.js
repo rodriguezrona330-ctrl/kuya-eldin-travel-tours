@@ -169,6 +169,27 @@ async function createBooking(d) {
   return Array.isArray(j) ? j[0] : j;
 }
 
+const PAY = [
+  { name: "GCash", owner: "EL**N Y.", img: "assets/img/pay-gcash.png" },
+  { name: "Tonik", owner: "ELDIN", img: "assets/img/pay-tonik.png" },
+];
+function payBlock(ref) {
+  return `<div class="pay">
+    <h4>Pay for your booking</h4>
+    <ol class="pay-steps">
+      <li>Scan a QR code with GCash, Maya or any bank app (InstaPay).</li>
+      <li>Type your reference <b>${esc(ref || "")}</b> in the message or notes.</li>
+      <li>Send a screenshot of your receipt on Messenger so we can confirm your slot.</li>
+    </ol>
+    <div class="pay-qrs">${PAY.map((p) => `
+      <a class="pay-qr" href="${p.img}" target="_blank" rel="noopener" download="Kuya-Eldin-${p.name}-QR.png">
+        <img src="${p.img}" alt="${p.name} QR code for Kuya Eldin Travel and Tour (${p.owner})" loading="lazy">
+        <span><strong>${p.name}</strong> · ${p.owner}</span>
+        <small>Tap to open or save</small>
+      </a>`).join("")}</div>
+  </div>`;
+}
+
 function successPanel(res, d) {
   const tour = TOURS.find((t) => t.id === d.tour);
   const msg = `Hi Kuya Eldin! I just booked on your website.\nReference: ${res.ref}\nTour: ${res.tour_name}\nDate: ${d.date}\nTravelers: ${d.pax} (${d.type})\nName: ${d.name}`;
@@ -183,8 +204,8 @@ function successPanel(res, d) {
       <div><dt>Travelers</dt><dd>${esc(d.pax)} · ${esc(d.type)}</dd></div>
       <div><dt>Estimated total</dt><dd>${res.est_total != null ? peso(Number(res.est_total)) : "Rate to be confirmed"}</dd></div>
     </dl>
-    <p class="ok-note">No payment yet. Our team will confirm your slot and send payment details. For a faster reply, send your reference on Messenger.</p>
-    <a class="btn btn-orange btn-block" href="${messenger(msg)}" target="_blank" rel="noopener">${I.msg} Send reference on Messenger</a>
+    ${payBlock(res.ref)}
+    <a class="btn btn-orange btn-block" href="${messenger(msg + "\nI've paid — sending my receipt.")}" target="_blank" rel="noopener">${I.msg} Send receipt on Messenger</a>
     ${tour ? `<a class="link-arrow" style="margin-top:16px" href="tour.html?id=${tour.id}">Review the itinerary ${I.arrow}</a>` : ""}
   </div>`;
 }
@@ -338,7 +359,7 @@ function bookPage() {
           <div><dt>Rate</dt><dd>${t.price ? peso(t.price) + " / pax" : "On request"}</dd></div>
         </dl>
         <div class="sum-total"><span>Estimated total</span><strong>${total ? peso(total) : "To be confirmed"}</strong></div>
-        <p class="sum-note">${S.type === "Exclusive" ? "Exclusive group rates are confirmed by our team. " : ""}No payment now — we confirm your slot first.</p>
+        <p class="sum-note">${S.type === "Exclusive" ? "Exclusive group rates are confirmed by our team. " : ""}After you send your request, you can pay through GCash or Tonik.</p>
       </div>` : `<div class="sum-body"><small>Your trip</small><h3>Choose a tour to start</h3><p class="sum-note">Your dates, group size and estimated total will show here.</p></div>`;
   };
 
@@ -393,7 +414,8 @@ function bookPage() {
         <div><dt>Pick-up</dt><dd>${esc(S.pickup)}</dd><button type="button" data-go="3">Edit</button></div>
         ${S.notes ? `<div><dt>Notes</dt><dd>${esc(S.notes)}</dd><button type="button" data-go="3">Edit</button></div>` : ""}
       </dl>
-      <label class="agree"><input type="checkbox" id="b-agree" ${S.agree ? "checked" : ""}> I understand entrance fees, rides and meals are not included, and that my booking is confirmed only after Kuya Eldin's team contacts me.</label>`;
+      <label class="agree"><input type="checkbox" id="b-agree" ${S.agree ? "checked" : ""}> I understand entrance fees, rides and meals are not included, and that my booking is confirmed only after Kuya Eldin's team contacts me.</label>
+      <p class="pay-hint">After you send this, you'll see the GCash and Tonik QR codes to pay.</p>`;
     },
   };
 
