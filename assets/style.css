@@ -786,3 +786,13 @@ img { display: block; max-width: 100%; }
 .pay-qr small { font-size: .75rem; color: var(--muted); }
 .pay-hint { margin-top: 12px; font-size: .88rem; color: var(--green); font-weight: 600; }
 @media (max-width: 520px) { .pay-qrs { grid-template-columns: 1fr; } .pay-qr img { height: 340px; } }
+/* Receipt upload */
+.rcpt { margin-top: 16px; display: grid; gap: 10px; }
+.rcpt-drop { position: relative; display: grid; gap: 4px; justify-items: center; text-align: center; padding: 20px 14px; border: 2px dashed var(--green); border-radius: 16px; background: #fff; cursor: pointer; }
+.rcpt-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.rcpt-drop strong { font-size: 1.05rem; color: var(--green); }
+.rcpt-drop span { font-size: .85rem; color: var(--muted); word-break: break-all; }
+.rcpt-prev { max-height: 260px; width: auto; max-width: 100%; justify-self: center; border-radius: 12px; border: 1px solid var(--line); }
+.rcpt-ok { margin-top: 16px; display: grid; gap: 4px; padding: 16px; border-radius: 16px; background: #E8F3EA; color: var(--green); text-align: center; }
+.rcpt-ok strong { font-size: 1.1rem; }
+.rcpt[hidden], .rcpt-ok[hidden], .rcpt-prev[hidden] { display: none !important; }

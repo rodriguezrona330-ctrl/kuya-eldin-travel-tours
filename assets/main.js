@@ -179,7 +179,7 @@ function payBlock(ref) {
     <ol class="pay-steps">
       <li>Scan a QR code with GCash, Maya or any bank app (InstaPay).</li>
       <li>Type your reference <b>${esc(ref || "")}</b> in the message or notes.</li>
-      <li>Send a screenshot of your receipt on Messenger so we can confirm your slot.</li>
+      <li>Upload a screenshot of your receipt below. It goes straight to Kuya Eldin's email.</li>
     </ol>
     <div class="pay-qrs">${PAY.map((p) => `
       <a class="pay-qr" href="${p.img}" target="_blank" rel="noopener" download="Kuya-Eldin-${p.name}-QR.png">
@@ -187,10 +187,71 @@ function payBlock(ref) {
         <span><strong>${p.name}</strong> · ${p.owner}</span>
         <small>Tap to open or save</small>
       </a>`).join("")}</div>
+    <form class="rcpt" id="rcptForm" novalidate>
+      <label class="rcpt-drop" for="rcptFile">
+        <input type="file" id="rcptFile" accept="image/*" required>
+        <strong>Upload your receipt</strong>
+        <span id="rcptName">Tap to choose a screenshot from your phone</span>
+      </label>
+      <img class="rcpt-prev" id="rcptPrev" alt="" hidden>
+      <p class="form-err" id="rcptErr" role="alert"></p>
+      <button class="btn btn-green btn-block" type="submit" id="rcptBtn">${I.send} Send receipt</button>
+    </form>
+    <div class="rcpt-ok" id="rcptOk" hidden>
+      <strong>Receipt sent. Salamat!</strong>
+      <span>Kuya Eldin will check your payment and confirm your booking.</span>
+    </div>
   </div>`;
 }
 
+let LAST_BOOKING = null;
+async function shrinkImage(file, max = 1600) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+  } catch (e) { return null; }
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id !== "rcptFile") return;
+  const f = e.target.files[0];
+  document.getElementById("rcptName").textContent = f ? f.name : "Tap to choose a screenshot from your phone";
+  const prev = document.getElementById("rcptPrev");
+  if (f && f.type.startsWith("image/")) { prev.src = URL.createObjectURL(f); prev.hidden = false; } else { prev.hidden = true; }
+});
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "rcptForm") return;
+  e.preventDefault();
+  const err = document.getElementById("rcptErr"), btn = document.getElementById("rcptBtn");
+  const f = document.getElementById("rcptFile").files[0];
+  err.textContent = "";
+  if (!LAST_BOOKING) { err.textContent = "Please send your receipt on Messenger instead."; return; }
+  if (!f) { err.textContent = "Please choose a screenshot of your receipt."; return; }
+  btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const img = await shrinkImage(f);
+    if (!img) throw new Error("We couldn't read that file. Please choose a photo or screenshot.");
+    if (img.size > 8 * 1024 * 1024) throw new Error("That photo is too big. Please choose a smaller screenshot.");
+    const safeRef = String(LAST_BOOKING.ref).replace(/[^A-Za-z0-9-]/g, "");
+    const path = `r/${safeRef}-${Math.random().toString(36).slice(2, 10)}.jpg`;
+    const up = await fetch(`${SB.url}/storage/v1/object/receipts/${path}`, { method: "POST", headers: { apikey: SB.key, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: img });
+    if (!up.ok) throw new Error("Upload failed. Please check your internet and try again.");
+    const r = await fetch(`${SB.url}/rest/v1/rpc/submit_receipt`, { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: JSON.stringify({ p_ref: LAST_BOOKING.ref, p_phone: LAST_BOOKING.phone, p_path: path }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((j && j.message) || "We couldn't send your receipt. Please send it on Messenger instead.");
+    e.target.hidden = true;
+    document.getElementById("rcptOk").hidden = false;
+  } catch (x) {
+    err.textContent = x.message;
+    btn.disabled = false; btn.innerHTML = `${I.send} Send receipt`;
+  }
+});
+
 function successPanel(res, d) {
+  LAST_BOOKING = { ref: res.ref, phone: d.phone };
   const tour = TOURS.find((t) => t.id === d.tour);
   const msg = `Hi Kuya Eldin! I just booked on your website.\nReference: ${res.ref}\nTour: ${res.tour_name}\nDate: ${d.date}\nTravelers: ${d.pax} (${d.type})\nName: ${d.name}`;
   return `<div class="ok-panel">
@@ -205,7 +266,7 @@ function successPanel(res, d) {
       <div><dt>Estimated total</dt><dd>${res.est_total != null ? peso(Number(res.est_total)) : "Rate to be confirmed"}</dd></div>
     </dl>
     ${payBlock(res.ref)}
-    <a class="btn btn-orange btn-block" href="${messenger(msg + "\nI've paid — sending my receipt.")}" target="_blank" rel="noopener">${I.msg} Send receipt on Messenger</a>
+    <a class="btn btn-outline btn-block" href="${messenger(msg)}" target="_blank" rel="noopener">${I.msg} Questions? Message us on Messenger</a>
     ${tour ? `<a class="link-arrow" style="margin-top:16px" href="tour.html?id=${tour.id}">Review the itinerary ${I.arrow}</a>` : ""}
   </div>`;
 }

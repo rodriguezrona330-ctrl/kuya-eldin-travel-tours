@@ -227,3 +227,10 @@ body.admin { background: #F6F4EF; }
   .iq-table td[data-c="msg"] { grid-column: 1 / -1; max-width: none; }
   .iq-table td[data-c="date"] { grid-column: 1; }
 }
+/* Payment receipts */
+.ad-rcpt { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 6px; background: #E8F3EA; color: #02491F; font-size: .62rem; font-weight: 800; letter-spacing: .06em; vertical-align: middle; }
+.d-rcpt { display: block; margin-top: 8px; border: 1px solid #e6e1d6; border-radius: 14px; overflow: hidden; background: #fff; text-align: center; }
+.d-rcpt img { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #faf8f3; }
+.d-rcpt span { display: block; padding: 10px; font-weight: 700; color: #02491F; font-size: .9rem; }
+.d-rcpt-when, .d-rcpt-tip, .d-rcpt-none { font-size: .88rem; color: #5E6C63; }
+.d-rcpt-tip { margin-top: 8px; }

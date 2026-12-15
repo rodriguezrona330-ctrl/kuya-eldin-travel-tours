@@ -162,7 +162,7 @@
       const d = daysTo(r.travel_date);
       const rel = d === 0 ? "Today" : d === 1 ? "Tomorrow" : d > 1 ? `in ${d} days` : `${-d} days ago`;
       return `<tr data-id="${r.id}" tabindex="0">
-        <td data-c="ref"><span class="ad-ref">${esc(r.ref)}</span>${fresh(r) ? '<span class="ad-new">NEW</span>' : ""}</td>
+        <td data-c="ref"><span class="ad-ref">${esc(r.ref)}</span>${fresh(r) ? '<span class="ad-new">NEW</span>' : ""}${r.receipt_url ? '<span class="ad-rcpt">RECEIPT</span>' : ""}</td>
         <td data-c="guest" class="ad-guest"><strong>${esc(r.full_name)}</strong><span>${esc(r.phone)}</span></td>
         <td data-c="tour">${esc(r.tour_name)}</td>
         <td data-c="date" class="ad-date">${fmtDate(r.travel_date)}<span>${rel}</span></td>
@@ -185,8 +185,10 @@
       `Tour: ${r.tour_name}\nDate: ${fmtDate(r.travel_date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}\n` +
       `Travelers: ${r.pax} (${r.tour_type})\nPick-up: ${r.pickup || "To be arranged"}\n` +
       (r.est_total != null ? `Estimated total: ${peso(r.est_total)}\n` : "") +
-      `\nWe'll send the payment details next. Salamat po!`;
+      `\nSalamat po!`;
   }
+
+  const safeRcpt = (u) => typeof u === "string" && u.startsWith("https://yxmfslbpfnzgbtbqwmiw.supabase.co/storage/v1/object/public/receipts/");
 
   function openDrawer(id, keepScroll) {
     const r = rows.find((x) => x.id === id);
@@ -211,6 +213,14 @@
           <div><dt>Estimated total</dt><dd>${r.est_total != null ? peso(r.est_total) : "On request"}</dd></div>
         </dl>
         ${r.notes ? `<p style="margin-top:10px;font-size:.9rem;background:var(--cream-2);padding:12px 14px;border-radius:12px">“${esc(r.notes)}”</p>` : ""}
+      </div>
+      <div class="d-sec">
+        <h3>Payment</h3>
+        ${safeRcpt(r.receipt_url)
+          ? `<p class="d-rcpt-when">Receipt sent ${fmtWhen(r.receipt_at)}</p>
+             <a class="d-rcpt" href="${esc(r.receipt_url)}" target="_blank" rel="noopener"><img src="${esc(r.receipt_url)}" alt="Payment receipt for ${esc(r.ref)}" loading="lazy"><span>Open full receipt</span></a>
+             <p class="d-rcpt-tip">Check the amount in your GCash or Tonik app before confirming.</p>`
+          : `<p class="d-rcpt-none">No receipt uploaded yet.</p>`}
       </div>
       <div class="d-sec">
         <h3>Guest</h3>
@@ -296,7 +306,7 @@
 
   $("csvBtn").onclick = () => {
     const list = filtered(false);
-    const cols = ["ref", "created_at", "status", "tour_name", "travel_date", "pax", "tour_type", "full_name", "phone", "email", "pickup", "unit_price", "est_total", "notes", "admin_notes"];
+    const cols = ["ref", "created_at", "status", "tour_name", "travel_date", "pax", "tour_type", "full_name", "phone", "email", "pickup", "unit_price", "est_total", "notes", "admin_notes", "receipt_url", "receipt_at"];
     const cell = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const csv = [cols.join(","), ...list.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
     const a = document.createElement("a");
