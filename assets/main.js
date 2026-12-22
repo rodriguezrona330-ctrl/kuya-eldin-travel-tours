@@ -205,6 +205,13 @@ function payBlock(ref) {
 }
 
 let LAST_BOOKING = null;
+const TRACKED = new Set();
+function track(ev, params, onceKey) {
+  try {
+    if (onceKey) { if (TRACKED.has(onceKey)) return; TRACKED.add(onceKey); }
+    if (typeof window.fbq === "function") window.fbq("track", ev, params || {});
+  } catch (e) {}
+}
 async function shrinkImage(file, max = 1600) {
   try {
     const bmp = await createImageBitmap(file);
@@ -244,6 +251,7 @@ document.addEventListener("submit", async (e) => {
     if (!r.ok) throw new Error((j && j.message) || "We couldn't send your receipt. Please send it on Messenger instead.");
     e.target.hidden = true;
     document.getElementById("rcptOk").hidden = false;
+    track("Purchase", { content_name: LAST_BOOKING.tour, value: LAST_BOOKING.total, currency: "PHP" }, "purchase-" + LAST_BOOKING.ref);
   } catch (x) {
     err.textContent = x.message;
     btn.disabled = false; btn.innerHTML = `${I.send} Send receipt`;
@@ -251,7 +259,8 @@ document.addEventListener("submit", async (e) => {
 });
 
 function successPanel(res, d) {
-  LAST_BOOKING = { ref: res.ref, phone: d.phone };
+  LAST_BOOKING = { ref: res.ref, phone: d.phone, total: Number(res.est_total) || 0, tour: res.tour_name };
+  track("Lead", { content_name: res.tour_name, value: Number(res.est_total) || 0, currency: "PHP" }, "lead-" + res.ref);
   const tour = TOURS.find((t) => t.id === d.tour);
   const msg = `Hi Kuya Eldin! I just booked on your website.\nReference: ${res.ref}\nTour: ${res.tour_name}\nDate: ${d.date}\nTravelers: ${d.pax} (${d.type})\nName: ${d.name}`;
   return `<div class="ok-panel">
@@ -598,6 +607,7 @@ const pages = {
     const id = new URLSearchParams(location.search).get("id");
     const t = TOURS.find((x) => x.id === id) || TOURS[4];
     document.title = `${t.name} | ${SITE.name}`;
+    track("ViewContent", { content_name: t.name, content_ids: [t.id], content_type: "product", value: Number(t.price) || 0, currency: "PHP" });
     document.querySelector('meta[name="description"]').setAttribute("content", `${t.name} — ${t.tagline} ${t.price ? peso(t.price) + " " + t.priceNote + "." : ""}`);
 
     document.getElementById("detailHero").innerHTML = `
